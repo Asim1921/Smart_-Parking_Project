@@ -1,0 +1,23 @@
+{
+  "name": "smart-parking-system",
+  "version": "1.0.0",
+  "description": "A MERN stack Smart Parking System with real-time updates and IoT simulation",
+  "main": "server/index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "cd server && npm run dev",
+    "client": "cd client && npm start",
+    "install-server": "cd server && npm install",
+    "install-client": "cd client && npm install",
+    "install-all": "npm run install-server && npm run install-client",
+    "build": "cd client && npm run build",
+    "setup": "node setup.js",
+    "init-db": "cd server && npm run init-db"
+  },
+  "keywords": ["parking", "iot", "mern", "real-time", "booking"],
+  "author": "Smart Parking System",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

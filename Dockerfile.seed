@@ -1,0 +1,43 @@
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Copy package files
+COPY server/package*.json ./
+
+# Install dependencies
+RUN npm install
+
+# Copy server code (needed for models and scripts)
+COPY server/ .
+
+# Create wait script using Node.js to check MongoDB connection
+RUN echo 'const mongoose = require("mongoose");' > /wait-for-mongo.js && \
+    echo 'const mongoUri = process.env.MONGODB_URI || "mongodb://mongodb:27017/smart-parking";' >> /wait-for-mongo.js && \
+    echo 'console.log("Waiting for MongoDB to be ready...");' >> /wait-for-mongo.js && \
+    echo 'const checkConnection = async () => {' >> /wait-for-mongo.js && \
+    echo '  try {' >> /wait-for-mongo.js && \
+    echo '    await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 2000 });' >> /wait-for-mongo.js && \
+    echo '    await mongoose.connection.db.admin().ping();' >> /wait-for-mongo.js && \
+    echo '    console.log("MongoDB is ready!");' >> /wait-for-mongo.js && \
+    echo '    await mongoose.connection.close();' >> /wait-for-mongo.js && \
+    echo '    process.exit(0);' >> /wait-for-mongo.js && \
+    echo '  } catch (error) {' >> /wait-for-mongo.js && \
+    echo '    console.log("MongoDB is unavailable - sleeping...");' >> /wait-for-mongo.js && \
+    echo '    setTimeout(checkConnection, 2000);' >> /wait-for-mongo.js && \
+    echo '  }' >> /wait-for-mongo.js && \
+    echo '};' >> /wait-for-mongo.js && \
+    echo 'checkConnection();' >> /wait-for-mongo.js
+
+# Create entrypoint script
+RUN echo '#!/bin/sh' > /entrypoint.sh && \
+    echo 'set -e' >> /entrypoint.sh && \
+    echo 'echo "Waiting for MongoDB..."' >> /entrypoint.sh && \
+    echo 'node /wait-for-mongo.js' >> /entrypoint.sh && \
+    echo 'echo "MongoDB is ready! Running database initialization..."' >> /entrypoint.sh && \
+    echo 'exec node scripts/initDatabase.js' >> /entrypoint.sh && \
+    chmod +x /entrypoint.sh
+
+# Run database initialization with wait script
+CMD ["/entrypoint.sh"]
+

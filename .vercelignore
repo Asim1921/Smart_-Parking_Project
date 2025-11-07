@@ -1,0 +1,12 @@
+node_modules
+server
+smart-parking-basic
+*.md
+.env
+.env.local
+.git
+.gitignore
+.vscode
+.idea
+*.log
+.DS_Store

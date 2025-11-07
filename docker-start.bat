@@ -1,0 +1,62 @@
+@echo off
+REM Smart Parking System - Docker Quick Start Script (Windows)
+
+echo ==========================================
+echo Smart Parking System - Docker Setup
+echo ==========================================
+echo.
+
+REM Check if .env file exists
+if not exist .env (
+    echo .env file not found!
+    echo Creating .env file from template...
+    if exist .env.example (
+        copy .env.example .env
+        echo Created .env file from .env.example
+        echo Please edit .env file with your configuration before continuing
+        echo.
+        pause
+    ) else (
+        echo .env.example file not found!
+        echo Please create a .env file manually
+        exit /b 1
+    )
+)
+
+echo Building and starting Docker containers...
+echo.
+
+REM Build and start services
+docker-compose up -d --build
+
+echo.
+echo Waiting for services to be ready...
+timeout /t 5 /nobreak >nul
+
+REM Check service status
+echo.
+echo Service Status:
+docker-compose ps
+
+echo.
+echo ==========================================
+echo Setup Complete!
+echo ==========================================
+echo.
+echo Access the application:
+echo   Frontend: http://localhost:3000
+echo   Backend API: http://localhost:8080/api
+echo   Health Check: http://localhost:8080/api/health
+echo.
+echo Default Login Credentials:
+echo   Admin: admin@smartparking.com / admin123
+echo   Demo User: demo@smartparking.com / demo123
+echo.
+echo View logs:
+echo   docker-compose logs -f
+echo.
+echo Stop services:
+echo   docker-compose down
+echo.
+pause
+
